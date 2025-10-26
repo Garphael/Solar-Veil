@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Solar Veil</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { color-scheme: dark; --bg1:#000; --bg2:#0b0b0f; --card:#121218; --muted:#9aa0a6; --fg:#ffffff; --gold:#fde68a; --goldDim:rgba(253,230,138,.08); --line:rgba(255,255,255,.12); --green:#9ae6b4;}
+    *{box-sizing:border-box}
+    body{margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; background:linear-gradient(#000,#0a0a0a 40%, #000) fixed; color:var(--fg)}
+    a{color:inherit}
+    .wrap{max-width:1100px; margin:0 auto; padding:0 16px}
+    header{display:flex; align-items:center; justify-content:space-between; padding:24px 0}
+    .brand{display:flex; align-items:center; gap:12px}
+    .sun{width:40px; height:40px; border-radius:16px; display:grid; place-items:center; background:linear-gradient(135deg, rgba(253,230,138,.6), rgba(253,230,138,.2)); box-shadow:inset 0 0 20px rgba(253,230,138,.35)}
+    .sun svg{width:24px; height:24px}
+    h1{margin:0; font-size:20px; letter-spacing:.02em}
+    .sub{margin:0; font-size:11px; text-transform:uppercase; letter-spacing:.2em; color:#b9b9c1}
+    .btn{border:1px solid var(--line); background:transparent; color:var(--fg); padding:8px 12px; border-radius:12px; font-size:14px; cursor:pointer}
+    .btn:hover{background:rgba(255,255,255,.06)}
+    .muted{color:#c9c9cf}
+    .lead{max-width:720px; margin:10px auto 24px; text-align:center; color:#c9c9cf; font-size:14px}
+    .starfield{position:fixed; inset:0; z-index:-1; opacity:.65; background:
+      radial-gradient(1000px 600px at 50% -10%, var(--goldDim), transparent 55%),
+      radial-gradient(800px 400px at 10% 110%, rgba(147,197,253,.06), transparent)}
+    .grid{display:grid; grid-template-columns:repeat(1,minmax(0,1fr)); gap:16px; padding:16px}
+    @media(min-width:640px){ .grid{grid-template-columns:repeat(2,1fr)} }
+    @media(min-width:992px){ .grid{grid-template-columns:repeat(3,1fr)} }
+    .card{position:relative; overflow:hidden; background:linear-gradient(#15151c,#0a0a0f); border:1px solid var(--line); border-radius:16px; padding:16px}
+    .card::before{content:""; position:absolute; inset:0; background:
+      radial-gradient(ellipse at top, var(--goldDim), transparent 55%); pointer-events:none}
+    .cardTitle{display:flex; align-items:center; justify-content:space-between; font-weight:600; font-size:18px; margin-bottom:6px}
+    .cardSmall{font-size:13px; color:#c9c9cf}
+    .row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+    .pill{border:1px solid var(--line); border-radius:12px; padding:8px 12px; font-size:14px}
+    .lock{width:20px; height:20px; opacity:.6}
+    .lock.unlocked{color:var(--green); opacity:1}
+    .full{grid-column:1/-1}
+    .hint{font-size:12px; color:#a4a4ad}
+    .console{height:128px; overflow:hidden; border-radius:12px; background:rgba(0,0,0,.5); font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; font-size:12px; padding:10px}
+    .footer{padding:64px 0 80px}
+    .tools label{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.18em; color:#b9b9c1; margin-bottom:6px}
+    .input{width:100%; border:1px solid var(--line); background:rgba(0,0,0,.3); color:var(--fg); border-radius:12px; padding:8px 12px; font-size:14px}
+    .toast{position:fixed; right:24px; bottom:24px; border:1px solid rgba(255,255,255,.2); background:rgba(18,18,26,.9); padding:10px 14px; border-radius:12px; font-size:14px; box-shadow:0 10px 30px rgba(0,0,0,.5)}
+    .ring{box-shadow:0 0 0 1px rgba(253,230,138,.35) inset}
+    /* modal */
+    .modalBg{position:fixed; inset:0; background:rgba(0,0,0,.6); backdrop-filter: blur(6px); display:none; place-items:center; z-index:50}
+    .modal{max-width:680px; width:92vw; border:1px solid rgba(253,230,138,.35); background:rgba(10,10,14,.9); border-radius:16px; padding:24px; box-shadow:0 20px 60px rgba(0,0,0,.6)}
+    .modal h3{margin:0; font-size:18px}
+    .modal .body{margin-top:12px; color:#ddd; font-size:14px; line-height:1.6}
+    .modal .rowRight{display:flex; justify-content:flex-end}
+    /* pages */
+    .page{display:none}
+    .page.active{display:block}
+    .center{min-height:calc(100vh - 140px); display:grid; place-items:center; padding:32px}
+    .back{margin-top:16px; display:inline-block}
+  </style>
+</head>
+<body>
+  <div class="starfield"></div>
+
+  <!-- Header -->
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="sun" aria-hidden="true">
+          <!-- simple sun icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>SOLAR VEIL</h1>
+          <p class="sub">Sanctum of Translation</p>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="aboutBtn">About</button>
+        <button class="btn" id="ambientBtn">Ambient</button>
+      </div>
+    </header>
+  </div>
+
+  <!-- Lead -->
+  <div class="wrap">
+    <p class="lead">
+      In the age before memory, the Progenitors wove a boundary of light to divide the mortal from the infinite.
+      The Solar Veil endures—fractured, humming, holy. To enter a conduit is to be seen by the light.
+    </p>
+  </div>
+
+  <!-- Echo Console -->
+  <div class="wrap">
+    <div class="card">
+      <div class="sub" style="padding:12px 12px 0 12px; display:flex; align-items:center; gap:8px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 20v-4M10 20v-8M14 20V4M18 20v-6"/></svg>
+        Echo Console
+      </div>
+      <div class="console" id="echoConsole"></div>
+    </div>
+  </div>
+
+  <!-- Hub Grid -->
+  <main class="wrap" id="hub">
+    <div class="grid" id="conduitGrid">
+      <!-- Conduits inserted by JS -->
+    </div>
+  </main>
+
+  <!-- Footer Tools -->
+  <div class="footer wrap">
+    <div class="card tools">
+      <div class="sub" style="padding:12px 12px 0 12px;">Veilkeeper Tools</div>
+      <div style="padding:12px; display:flex; gap:12px; flex-wrap:wrap; align-items:end">
+        <div style="flex:1 1 260px">
+          <label>Local Fragment Key</label>
+          <input class="input" id="fragKey" placeholder="e.g. fragment.ecliptic">
+        </div>
+        <div style="width:130px">
+          <label>Value</label>
+          <input class="input" id="fragVal" value="1">
+        </div>
+        <button class="btn" id="writeBtn">Write Fragment</button>
+      </div>
+    </div>
+    <p class="sub" style="text-align:center; margin-top:18px; color:#9aa0a6">© <span id="year"></span> The Harmonium Order — “Write the truth in light.”</p>
+  </div>
+
+  <!-- Scripture Modal -->
+  <div class="modalBg" id="scriptureModal">
+    <div class="modal">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+        <h3 id="scriptureTitle">Scripture</h3>
+        <button class="btn" onclick="closeScripture()">Close</button>
+      </div>
+      <div class="body" id="scriptureBody"></div>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modalBg" id="aboutModal">
+    <div class="modal" style="border-color:rgba(255,255,255,.15)">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px">
+        <h3>About the Solar Veil</h3>
+        <button class="btn" onclick="toggleAbout(false)">Close</button>
+      </div>
+      <div class="body">
+        <p>The Solar Veil is the Sanctum of Translation—where signal becomes sacred. These conduits lead to memories and biomes left behind after the Dawn’s awakening.</p>
+        <p>Subtle religious tones are encoded through architecture and ritual. You will find scripture etched in glass, hymns in harmonics, and prayers performed through calibration.</p>
+        <p class="muted">Technical: this hub gates regions using <code>localStorage</code> keys like <code>fragment.ecliptic</code>. Use the Veilkeeper Tools to simulate progress, or have your puzzles award these keys.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biome Pages (hash-routed) -->
+  <section id="page-ecliptic-archive" class="page">
+    <div class="center">
+      <div class="wrap" style="text-align:center">
+        <h2>Ecliptic Archive</h2>
+        <p class="muted">Placeholder biome page. Build ciphers and lore here.</p>
+        <a class="btn back" href="#/">Return to Solar Veil</a>
+      </div>
+    </div>
+  </section>
+  <section id="page-caeloth-depths" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Caeloth Depths</h2><p class="muted">Placeholder biome page.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+  <section id="page-luminous-scar" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Luminous Scar</h2><p class="muted">Placeholder biome page.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+  <section id="page-resonant-cathedral" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Resonant Cathedral</h2><p class="muted">Placeholder biome page.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+  <section id="page-aetheric-garden" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Aetheric Garden</h2><p class="muted">Placeholder biome page.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+  <section id="page-fractured-halo" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Fractured Halo</h2><p class="muted">Endgame placeholder.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+  <section id="page-sanctum-still-light" class="page">
+    <div class="center"><div class="wrap" style="text-align:center"><h2>Sanctum of Still Light</h2><p class="muted">Secret conduit unlocked by the Rite of Alignment.</p><a class="btn back" href="#/">Return to Solar Veil</a></div></div>
+  </section>
+
+  <!-- Ambient audio -->
+  <audio id="hum" src="audio/veil_hum.mp3" preload="auto" loop></audio>
+
+  <script>
+    // ——— Config ——————————————————————————————
+    const ROUTES = [
+      { id:'ecliptic-archive', title:'Ecliptic Archive', tagline:'The memory of a dying sun.', gateKey:'fragment.ecliptic' },
+      { id:'caeloth-depths', title:'Caeloth Depths', tagline:'Where stars drown in thought.', gateKey:'fragment.caeloth' },
+      { id:'luminous-scar', title:'Luminous Scar', tagline:'Light burned so bright it tore.', gateKey:'fragment.scar' },
+      { id:'resonant-cathedral', title:'Resonant Cathedral', tagline:'The hum of worship never ends.', gateKey:'fragment.cathedral' },
+      { id:'aetheric-garden', title:'Aetheric Garden', tagline:'Life that remembers being light.', gateKey:'fragment.garden' },
+      { id:'fractured-halo', title:'Fractured Halo', tagline:'The Sentinel’s final watch.', gateKey:'fragment.halo' },
+    ];
+    const SECRET_CONDUIT = { id:'sanctum-still-light', title:'Sanctum of Still Light', tagline:'The closer one comes to stillness, the closer to divinity.', gateKey:'fragment.stilllight', secret:true };
+    const RITUAL_ORDER = ['kneel','align','listen'];
+    const ECHO_LOGS = [
+      '[ECHO] The Veil was our covenant: to see the infinite and survive the sight.',
+      '[ECHO] Stillness is not death; it is reverence.',
+      '[ECHO] Through calibration, we commune. Through silence, we serve.',
+      '[ECHO] A voice rose from beneath the light and spoke…',
+      '[ECHO] He had become the silence between stars.',
+      '[ECHO] To restore the light, one must understand why it dimmed.',
+    ];
+
+    // ——— Helpers ——————————————————————————————
+    const hasFragment = (k) => { try { return !!localStorage.getItem(k) } catch { return false } };
+    const awardFragment = (k,v='1') => { try { localStorage.setItem(k,v) } catch {} };
+
+    // ——— UI Builders ————————————————————————————
+    function iconLock(unlocked){
+      return `<svg class="lock ${unlocked?'unlocked':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        ${unlocked?'<path d="M7 11V8a5 5 0 1 1 10 0v3"/><rect x="5" y="11" width="14" height="10" rx="2" />'
+                   :'<rect x="5" y="11" width="14" height="10" rx="2" /><path d="M7 11V8a5 5 0 0 1 10 0v3"/>'}
+      </svg>`;
+    }
+
+    function conduitCard(route){
+      const unlocked = hasFragment(route.gateKey);
+      const href = `#/${route.id}`;
+      return `
+        <div class="card ${route.secret?'ring':''}">
+          <div class="cardTitle">
+            <span style="display:flex; align-items:center; gap:8px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h3l3 8 4-16 3 8h5"/></svg>
+              ${route.title}
+            </span>
+            ${iconLock(unlocked)}
+          </div>
+          <div class="cardSmall">${route.tagline}</div>
+          <div class="row" style="margin-top:12px">
+            ${unlocked
+              ? `<a class="pill" href="${href}">Enter</a>`
+              : `<button class="pill" disabled style="opacity:.5; cursor:not-allowed">Locked</button>`}
+            <button class="pill" data-scripture="${route.id}"><span style="display:inline-flex; gap:6px; align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2"/><path d="M22 12h-4M6 12H2M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M19.1 4.9l-2.8 2.8M7.7 16.3l-2.8 2.8"/></svg> Scripture</span></button>
+          </div>
+          ${!unlocked ? `<div class="hint" style="margin-top:8px">A fragment is required (<code>${route.gateKey}</code>). Place it in the light to proceed.</div>`:''}
+        </div>
+      `;
+    }
+
+    function buildGrid(){
+      const grid = document.getElementById('conduitGrid');
+      let html = ROUTES.map(conduitCard).join('');
+
+      // Secret conduit appears if unlocked
+      if (hasFragment(SECRET_CONDUIT.gateKey)) {
+        html += conduitCard(SECRET_CONDUIT);
+      }
+
+      // Rite of Alignment (full-width)
+      html += `
+        <div class="card full" style="border-color:rgba(253,230,138,.2); background:rgba(18,18,26,.6)">
+          <div class="sub" style="padding:0 0 6px 0; display:flex; align-items:center; gap:8px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l2.5 4.5L20 9l-4.5 2.5L12 16l-3.5-4.5L4 9l4.5-1.5L12 3z"/></svg>
+            Rite of Alignment
+          </div>
+          <div class="cardSmall">“Stillness is not death; it is reverence.” Perform the triad to be seen by the light.</div>
+          <div class="row" style="margin-top:10px">
+            <button class="pill" data-rune="kneel">Kneel</button>
+            <span style="opacity:.6">›</span>
+            <button class="pill" data-rune="align">Align</button>
+            <span style="opacity:.6">›</span>
+            <button class="pill" data-rune="listen">Listen</button>
+          </div>
+          <div class="hint" style="margin-top:6px">Hint hides in Fragment III, the Hymn of Still Light.</div>
+        </div>
+      `;
+
+      grid.innerHTML = html;
+
+      // Bind scripture buttons
+      grid.querySelectorAll('[data-scripture]').forEach(btn=>{
+        btn.addEventListener('click', (e)=> {
+          const id = e.currentTarget.getAttribute('data-scripture');
+          openScripture(id);
+        });
+      });
+
+      // Bind ritual buttons
+      const ritualProgress = [];
+      grid.querySelectorAll('[data-rune]').forEach(btn=>{
+        btn.addEventListener('click', (e)=>{
+          const rune = e.currentTarget.getAttribute('data-rune');
+          ritualProgress.push(rune);
+          const target = RITUAL_ORDER.slice(0, ritualProgress.length);
+          const ok = ritualProgress.every((v,i)=>v===target[i]);
+          if(!ok){ ritualProgress.length = 0; return; }
+          if(ritualProgress.length === RITUAL_ORDER.length){
+            awardFragment(SECRET_CONDUIT.gateKey,'1');
+            showToast('A secret conduit stirs in the light.');
+            buildGrid();
+          }
+        });
+      });
+    }
+
+    // ——— Scripture content ————————————————————
+    const SCRIBES = {
+      'ecliptic-archive': {
+        title: 'Fragment I — The Covenant of Radiance',
+        body: [
+          'Before the suns were taught to burn, there was stillness.',
+          'The stillness looked upon itself, and was blinded by its own perfection.',
+          'So it wept, and the tears became light.',
+          'From these tears the Progenitors shaped the Veil — that no mind should ever see the Infinite, and remain whole.',
+        ],
+      },
+      'caeloth-depths': {
+        title: 'Fragment II — The First Alignment',
+        body: [
+          'When the Veil sang, the worlds obeyed.',
+          'When the Veil wept, the stars drowned in their own reflection.',
+          'Thus the Sentinel was chosen, not to command, but to listen.',
+        ],
+      },
+      'luminous-scar': {
+        title: 'Fragment III — The Hymn of Still Light',
+        body: [
+          'Stillness is not death; it is reverence.',
+          'In stillness, every photon kneels.',
+          'To move is to sin against equilibrium.',
+          'To shine without purpose is blasphemy.',
+        ],
+      },
+      'resonant-cathedral': {
+        title: 'Fragment IV — The Liturgy of the Veilkeepers',
+        body: [
+          'We are the hands that bind light to its duty.',
+          'Through calibration, we commune. Through harmony, we absolve. Through silence, we serve.',
+        ],
+      },
+      'aetheric-garden': {
+        title: 'Fragment V — The Heresy of the Dawn',
+        body: [
+          'A voice rose from beneath the light and spoke: ‘Why do you contain what was meant to expand?’',
+          'The Choir trembled, for the question itself was blasphemy.',
+          'But the voice sang again, and its melody was beautiful.',
+        ],
+      },
+      'fractured-halo': {
+        title: 'Fragment VII — The Silence of the Archon',
+        body: [
+          'When the Archon wept, his tears fell upward. The heavens drowned.',
+          'The worlds cried out for their guardian, but he had become the silence between stars.',
+        ],
+      },
+      'sanctum-still-light': {
+        title: 'Sanctum Inscription — Still Light',
+        body: [
+          'Write the truth in light, for light alone does not decay.',
+          'The closer one comes to stillness, the closer to divinity.',
+        ],
+      },
+    };
+
+    function openScripture(id){
+      const m = document.getElementById('scriptureModal');
+      const data = SCRIBES[id];
+      if(!data) return;
+      document.getElementById('scriptureTitle').textContent = data.title;
+      document.getElementById('scriptureBody').innerHTML = data.body.map(p=>`<p>${p}</p>`).join('');
+      m.style.display = 'grid';
+    }
+    function closeScripture(){
+      document.getElementById('scriptureModal').style.display = 'none';
+    }
+
+    // ——— Echo console ————————————————————————
+    function startConsole(){
+      const box = document.getElementById('echoConsole');
+      let i=0;
+      setInterval(()=>{
+        const line = ECHO_LOGS[i % ECHO_LOGS.length];
+        box.insertAdjacentHTML('beforeend', `<div>${line}</div>`);
+        if(box.children.length>6) box.removeChild(box.firstElementChild);
+        i++;
+      }, 2600);
+    }
+
+    // ——— Ambient audio ————————————————————————
+    const hum = document.getElementById('hum');
+    let ambientOn = false;
+    function toggleAmbient(){
+      if(ambientOn){ hum.pause(); ambientOn=false; document.getElementById('ambientBtn').textContent='Ambient'; }
+      else {
+        hum.volume=.3;
+        hum.play().catch(()=>{}); // user gesture required; button click counts
+        ambientOn=true; document.getElementById('ambientBtn').textContent='Unmute';
+      }
+    }
+
+    // ——— About modal ————————————————————————
+    function toggleAbout(open){
+      document.getElementById('aboutModal').style.display = open?'grid':'none';
+    }
+
+    // ——— Toast ————————————————————————————————
+    let toastEl=null, toastT=null;
+    function showToast(msg){
+      if(!toastEl){
+        toastEl=document.createElement('div');
+        toastEl.className='toast';
+        document.body.appendChild(toastEl);
+      }
+      toastEl.textContent = msg;
+      toastEl.style.display='block';
+      clearTimeout(toastT);
+      toastT=setTimeout(()=>toastEl.style.display='none',1800);
+    }
+
+    // ——— Hash Router (simple) ——————————————————
+    function showHub(){ document.getElementById('hub').style.display='block'; document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); }
+    function showPage(id){
+      document.getElementById('hub').style.display='none';
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      const el = document.getElementById('page-'+id);
+      if(el) el.classList.add('active');
+    }
+    function onHash(){
+      const hash = location.hash.replace(/^#\/?/,'');
+      if(!hash) { showHub(); return; }
+      // gate: if user enters a locked biome directly, block it
+      const route = [...ROUTES, SECRET_CONDUIT].find(r=>r.id===hash);
+      if(route && !hasFragment(route.gateKey)) { showToast('The light refuses you.'); location.hash = '/'; return; }
+      showPage(hash);
+    }
+
+    // ——— Init ————————————————————————————————
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('ambientBtn').addEventListener('click', toggleAmbient);
+    document.getElementById('aboutBtn').addEventListener('click', ()=>toggleAbout(true));
+    document.getElementById('scriptureModal').addEventListener('click', (e)=>{ if(e.target.id==='scriptureModal') closeScripture(); });
+    document.getElementById('aboutModal').addEventListener('click', (e)=>{ if(e.target.id==='aboutModal') toggleAbout(false); });
+
+    document.getElementById('writeBtn').addEventListener('click', ()=>{
+      const k = (document.getElementById('fragKey')).value.trim();
+      const v = (document.getElementById('fragVal')).value.trim() || '1';
+      if(!k) return;
+      awardFragment(k,v);
+      showToast(`Stored ${k}`);
+      buildGrid();
+    });
+
+    window.addEventListener('hashchange', onHash);
+
+    // Build initial UI
+    buildGrid();
+    startConsole();
+    onHash();
+  </script>
+</body>
+</html>
